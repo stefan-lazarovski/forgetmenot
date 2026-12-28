@@ -1,0 +1,25 @@
+name = "bookmark-resurfacer"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+send_metrics = false
+
+# Once a day. Each run makes one Unsplash request per query below.
+[triggers]
+crons = ["17 4 * * *"]
+
+# No id: Wrangler creates the namespace on the first deploy.
+[[kv_namespaces]]
+binding = "PHOTOS"
+
+[vars]
+# Sent to Unsplash as utm_source. Must not contain "Unsplash".
+APP_NAME = "forget_me_not"
+# Comma-separated searches the wallpapers are drawn from.
+QUERIES = "mountain landscape, forest, coast, desert, misty valley, night sky"
+
+# To use your own subdomain:
+# [[routes]]
+# pattern = "photos.example.com"
+# custom_domain = true
+
+# The key is a secret, never written here: npx wrangler secret put UNSPLASH_ACCESS_KEY
