@@ -74,6 +74,8 @@ const scenarios = {
       { title: 'Script', url: 'javascript:void(0)' },
     ]);
     const page = await newTab();
+    const font = await page.locator('#content h2').evaluate((node) => getComputedStyle(node).fontFamily);
+    assert.match(font, /^"Schibsted Grotesk"/, "Chrome's own extension font won");
     let previous = await heading(page);
     for (let i = 0; i < 12; i++) {
       await press(page, 'skip');
@@ -170,6 +172,81 @@ const scenarios = {
     }, title);
     await page.locator('[data-action="skip"]').waitFor({ timeout: 8000 });
     assert.equal((await titles()).length, 1);
+  },
+
+  'settings: corner and folders are saved and used by new tabs': async ({ context, newTab, seed, admin }) => {
+    await seed([{ title: 'On the bar', parentId: '1', url: `${site}/bar` }]);
+    await admin.evaluate(async (site) => {
+      const parent = await chrome.bookmarks.create({ parentId: '2', title: 'Parent <b>' });
+      const child = await chrome.bookmarks.create({ parentId: parent.id, title: 'Child' });
+      await chrome.bookmarks.create({ parentId: parent.id, title: 'P', url: `${site}/P` });
+      await chrome.bookmarks.create({ parentId: child.id, title: 'C', url: `${site}/C` });
+    }, site);
+    const page = await newTab();
+    await page.locator('#settings').click();
+    await page.waitForURL(/options\.html$/);
+    const box = (name) => page.getByRole('checkbox', { name });
+    const state = (name) => box(name).evaluate((node) => (node.indeterminate ? 'mixed' : node.checked));
+    const settled = (name, wanted) => assert.doesNotReject(page.waitForFunction(([name, wanted]) => {
+      const row = [...document.querySelectorAll('.folder')].find((r) => r.textContent.includes(name));
+      const input = row.querySelector('input');
+      return (input.indeterminate ? 'mixed' : input.checked) === wanted;
+    }, [name, wanted], { timeout: 3000 }));
+    const stored = () => page.evaluate(async () => [
+      Object.values((await chrome.storage.local.get('folders')).folders ?? {}), (await chrome.storage.sync.get('corner')).corner,
+    ]);
+    await box('Parent').waitFor();
+    assert.equal(await state('Bookmarks bar'), false);
+    assert.equal(await state('Child'), true);
+
+    await box('Child').click();
+    await settled('Parent <b>', 'mixed');
+    await page.getByText('1 of 2 links').first().waitFor();
+    await page.getByRole('radio', { name: 'Bottom left' }).check();
+    await page.waitForFunction(async () => (await chrome.storage.sync.get('corner')).corner === 'left');
+    assert.deepEqual(await stored(), [[false], 'left']);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/settings.png`, fullPage: true });
+
+    const left = await newTab();
+    assert.equal(await heading(left), 'P');
+    assert.ok((await left.locator('#card').boundingBox()).x < 100);
+    if (process.env.SHOTS) {
+      await left.locator('#wallpaper.is-ready').waitFor();
+      await sleep(600);
+      await left.screenshot({ path: `${process.env.SHOTS}/left.png` });
+    }
+    // A corner changed on another device: the local copy is stale, the synced one wins.
+    await left.evaluate(() => localStorage.setItem('corner', 'right'));
+    const corrected = await newTab();
+    assert.ok((await corrected.locator('#card').boundingBox()).x < 100);
+
+    await page.reload();
+    await box('Parent').waitFor();
+    assert.equal(await page.getByRole('radio', { name: 'Bottom left' }).isChecked(), true);
+    assert.equal(await state('Parent'), 'mixed');
+    await box('Parent').click();
+    await settled('Child', true);
+    await box('Child').click();
+    await settled('Other bookmarks', 'mixed');
+    await box('Parent').click();
+    await settled('Other bookmarks', true);
+    // Nothing picked inside means the folder around it is not ticked either.
+    await box('Parent').click();
+    await settled('Other bookmarks', false);
+    await box('Other bookmarks').click();
+    await settled('Child', true);
+    await box('Other bookmarks').click();
+    await page.getByText('No folders are ticked').waitFor();
+
+    const empty = await newTab();
+    assert.equal(await heading(empty), 'No bookmarks here yet');
+    if (process.env.SHOTS) await empty.screenshot({ path: `${process.env.SHOTS}/empty.png` });
+    await empty.getByRole('link', { name: 'Choose folders' }).click();
+    await empty.getByRole('checkbox', { name: 'Bookmarks bar' }).click();
+    await empty.getByText('No folders are ticked').waitFor({ state: 'hidden' });
+    await empty.getByRole('link', { name: 'Back to new tab' }).click();
+    await empty.locator('#card:not([hidden])').waitFor();
+    assert.equal(await heading(empty), 'On the bar');
   },
 };
 

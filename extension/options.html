@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" class="bg-[#e9f0f1]">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Settings</title>
+<link rel="stylesheet" href="./newtab.css">
+<script type="module" src="./options.js"></script>
+</head>
+<body class="settings m-0 antialiased">
+<main class="mx-auto flex max-w-172 flex-col gap-10 px-6 py-14 text-[17px]/6">
+  <header class="flex flex-wrap items-baseline justify-between gap-3">
+    <h1 class="text-4xl/[42px] font-medium tracking-[-0.02em]">Settings</h1>
+    <a href="newtab.html" class="flex min-h-11 items-center font-medium underline underline-offset-2">Back to new tab</a>
+  </header>
+
+  <fieldset id="corner" class="min-w-0">
+    <legend class="mb-4 text-[21px]/7 font-medium">Card position</legend>
+    <div class="flex flex-wrap gap-6">
+      <label class="corner-choice">
+        <span class="corner-preview justify-start" aria-hidden="true"><span></span></span>
+        <span class="flex min-h-8 items-center gap-2.5 font-medium"><input type="radio" name="corner" value="left">Bottom left</span>
+      </label>
+      <label class="corner-choice">
+        <span class="corner-preview justify-end" aria-hidden="true"><span></span></span>
+        <span class="flex min-h-8 items-center gap-2.5 font-medium"><input type="radio" name="corner" value="right">Bottom right</span>
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset class="min-w-0">
+    <legend class="mb-1 text-[21px]/7 font-medium">Folders to pick from</legend>
+    <p class="mb-2 text-muted">You'll only be shown bookmarks from the folders you tick.</p>
+    <div id="folders"></div>
+    <p id="summary" class="mt-4 font-medium" role="status"></p>
+  </fieldset>
+
+  <p id="error" class="font-medium" role="alert"></p>
+</main>
+
+<template id="tpl-folder">
+  <label class="folder">
+    <input type="checkbox">
+    <span data-text="title" class="min-w-0 flex-1 font-medium wrap-anywhere"></span>
+    <span data-text="count" class="text-right text-[15px] text-muted"></span>
+  </label>
+</template>
+</body>
+</html>

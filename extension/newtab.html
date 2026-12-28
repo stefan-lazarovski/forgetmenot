@@ -7,13 +7,18 @@
 <link rel="stylesheet" href="./newtab.css">
 <script type="module" src="./newtab.js"></script>
 </head>
-<body class="m-0 font-sans antialiased">
+<body class="m-0 antialiased">
 <main class="relative flex min-h-screen flex-col justify-end overflow-hidden">
   <h1 class="sr-only">New tab</h1>
   <img id="wallpaper" class="wallpaper" alt="">
 
   <div id="corners" class="relative flex flex-row flex-wrap-reverse items-start justify-between gap-5 p-8 data-[corner=left]:flex-row-reverse">
-    <div class="glass-bar flex min-h-11 items-center rounded-xl px-4 py-2 text-sm text-ink"><p id="credit"></p></div>
+    <div class="glass-bar flex min-h-11 items-center gap-1 rounded-xl pr-4 pl-1 text-sm text-ink">
+      <a id="settings" href="options.html" aria-label="Settings" title="Settings" class="flex size-11 flex-none items-center justify-center rounded-xl">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 6h7M14 6h3M3 14h3M10 14h7"/><circle cx="12" cy="6" r="2"/><circle cx="8" cy="14" r="2"/></svg>
+      </a>
+      <p id="credit" class="py-2"></p>
+    </div>
 
     <section id="card" class="glass relative w-100 max-w-full rounded-card p-7 text-ink" aria-label="From your bookmarks" hidden>
       <div id="ribbon" class="ribbon" aria-hidden="true"></div>
@@ -64,6 +69,7 @@
   <div class="flex flex-col gap-2.5">
     <h2 class="title">No bookmarks here yet</h2>
     <p data-text="hint" class="text-base/[23px] text-muted"></p>
+    <a href="options.html" class="btn btn-main mt-3.5 self-start px-5.5">Choose folders</a>
   </div>
 </template>
 </body>

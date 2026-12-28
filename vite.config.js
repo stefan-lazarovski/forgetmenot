@@ -21,6 +21,6 @@ export default defineConfig({
     emptyOutDir: true,
     target: 'chrome111',
     modulePreload: { polyfill: false },
-    rollupOptions: { input: path.resolve(import.meta.dirname, 'extension/newtab.html') },
+    rollupOptions: { input: ['newtab.html', 'options.html'].map((page) => path.resolve(import.meta.dirname, 'extension', page)) },
   },
 });

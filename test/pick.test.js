@@ -28,7 +28,7 @@ test('flatten skips the bar, non-web links and managed bookmarks', () => {
 });
 
 test('flatten can include the bookmarks bar', () => {
-  assert.deepEqual(flatten(tree, { includeBookmarksBar: true }).map((b) => b.id), ['10', '12', '20', '21', '26']);
+  assert.deepEqual(flatten(tree, { 1: true }).map((b) => b.id), ['10', '12', '20', '21', '26']);
 });
 
 test('flatten finds the bar by folderType whatever its ID', () => {

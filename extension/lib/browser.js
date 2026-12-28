@@ -47,3 +47,29 @@ export async function getPhotoList() {
 export async function setPhotoList(photoList) {
   await (await chromeApi()).storage.local.set({ photoList });
 }
+
+/** 'left' or 'right'. Synced between the user's devices. */
+export async function getCorner() {
+  const { corner } = await (await chromeApi()).storage.sync.get('corner');
+  return corner === 'left' ? 'left' : 'right';
+}
+
+export async function setCorner(corner) {
+  await (await chromeApi()).storage.sync.set({ corner });
+}
+
+/** See lib/folders.js. Not synced: a folder has a different ID on each device. */
+export async function getFolderChoices() {
+  const { folders = {} } = await (await chromeApi()).storage.local.get('folders');
+  return folders;
+}
+
+/** Replace the stored choices with what `change` returns for them. Locked like the history. */
+export async function updateFolderChoices(change) {
+  const { storage } = await chromeApi();
+  return navigator.locks.request('folders', async () => {
+    const folders = change(await getFolderChoices());
+    await storage.local.set({ folders });
+    return folders;
+  });
+}

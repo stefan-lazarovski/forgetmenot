@@ -13,6 +13,7 @@ const programming = { id: '200', title: 'Programming', children: [
   link('202', 5.3, 'Teach Yourself Programming in Ten Years', 'https://norvig.com/21-days.html'),
   link('203', 0.3, 'A deliberately long title that keeps going well past the point where anyone would stop reading, to check that it is cut after three lines', 'https://example.com/long'),
   link('204', 0, '<img src=x onerror=alert(1)> is shown as text', 'https://example.com/markup'),
+  { id: '210', title: 'Databases', children: [link('211', 4.1, 'Use The Index, Luke', 'https://use-the-index-luke.com/')] },
 ] };
 
 const empty = new URLSearchParams(location.search).has('empty');
@@ -23,6 +24,13 @@ const tree = [{ id: '0', title: '', children: [
 ] }];
 
 const parentOf = (id) => folders.find((folder) => folder.children.some((b) => b.id === id));
+
+const area = {
+  get: async (key) => ({ [key]: JSON.parse(sessionStorage.getItem(key)) ?? undefined }),
+  set: async (values) => {
+    for (const [key, value] of Object.entries(values)) sessionStorage.setItem(key, JSON.stringify(value));
+  },
+};
 
 export const mock = {
   bookmarks: {
@@ -37,10 +45,5 @@ export const mock = {
       folder.children = folder.children.filter((b) => b.id !== id);
     },
   },
-  storage: { local: {
-    get: async (key) => ({ [key]: JSON.parse(sessionStorage.getItem(key)) ?? undefined }),
-    set: async (values) => {
-      for (const [key, value] of Object.entries(values)) sessionStorage.setItem(key, JSON.stringify(value));
-    },
-  } },
+  storage: { local: area, sync: area },
 };

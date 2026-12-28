@@ -1,7 +1,7 @@
 import { getBookmarkTree, getHistory, removeBookmark, updateHistory } from './lib/browser.js';
 import { nextPhoto, prepareNextPhoto } from './lib/photos.js';
 import { flatten, pick, pickFollowUp, ribbonLength, savedLine, siteOf, yearsSince } from './lib/pick.js';
-import { settings } from './lib/settings.js';
+import { cornerForFirstPaint, loadSettings } from './lib/settings.js';
 import { themeFor } from './lib/theme.js';
 
 const UNDO_SECONDS = 5;
@@ -96,8 +96,7 @@ function renderFollowUp({ focus, error } = {}) {
 
 function renderEmpty() {
   const keys = navigator.platform.startsWith('Mac') ? 'Cmd+D' : 'Ctrl+D';
-  const where = settings.includeBookmarksBar ? '' : ' in any folder outside the bookmarks bar';
-  render('empty', { text: { hint: `Save a page with ${keys}${where}, and it will turn up here.` } });
+  render('empty', { text: { hint: `Save a page with ${keys}, or include more of your bookmark folders.` } });
 }
 
 async function showNext({ focus } = {}) {
@@ -187,7 +186,9 @@ async function finishDeletion(bookmark, goBack) {
 // --- Start -----------------------------------------------------------------
 
 async function start() {
-  bookmarks = flatten(await getBookmarkTree(), settings);
+  const [tree, settings] = await Promise.all([getBookmarkTree(), loadSettings()]);
+  $('corners').dataset.corner = settings.corner;
+  bookmarks = flatten(tree, settings.folders);
   current = pickFollowUp(bookmarks, await getHistory());
   if (!current) return showNext();
   renderFollowUp();
@@ -199,7 +200,7 @@ async function start() {
 addEventListener('pagehide', () => cancelDeletion());
 addEventListener('pageshow', (event) => { if (event.persisted) start(); });
 
-$('corners').dataset.corner = settings.corner;
+$('corners').dataset.corner = cornerForFirstPaint();
 const photo = nextPhoto();
 applyTheme(themeFor(photo.color));
 showWallpaper(photo);

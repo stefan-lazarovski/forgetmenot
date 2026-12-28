@@ -1,32 +1,27 @@
 // Bookmark selection. Pure functions: no browser calls, no clock, no hidden randomness.
+import { isOn, isWebUrl } from './folders.js';
 
 const DAY = 86_400_000;
 const YEAR = 365.25 * DAY;
 const SKIP_FOR = 14 * DAY;
 const MAX_RECENT = 100;
 
-const isWebUrl = (url) => /^https?:\/\//i.test(url ?? '');
-
-// `folderType` needs Chrome 134+. Before that the bar always has the ID "1".
-const isBookmarksBar = (node) =>
-  node.folderType ? node.folderType === 'bookmarks-bar' : node.id === '1' && node.parentId === '0';
-
-/** Flatten a chrome.bookmarks tree into the bookmarks the card may show. */
-export function flatten(tree, { includeBookmarksBar = false } = {}) {
+/** Flatten a chrome.bookmarks tree into the bookmarks the card may show. For `choices`, see folders.js. */
+export function flatten(tree, choices = {}) {
   const found = [];
-  const visit = (node, folder) => {
+  const visit = (node, folder, folderOn) => {
     if (node.unmodifiable) return;
     if (node.url !== undefined) {
-      if (isWebUrl(node.url)) {
+      if (folderOn && isWebUrl(node.url)) {
         const { id, url, dateAdded, dateLastUsed } = node;
         found.push({ id, url, title: node.title?.trim() || url, folder, dateAdded, dateLastUsed });
       }
       return;
     }
-    if (!includeBookmarksBar && isBookmarksBar(node)) return;
-    for (const child of node.children ?? []) visit(child, node.title ?? '');
+    const on = isOn(node, choices, folderOn);
+    for (const child of node.children ?? []) visit(child, node.title ?? '', on);
   };
-  for (const root of tree) visit(root, '');
+  for (const root of tree) visit(root, '', true);
   return found;
 }
 

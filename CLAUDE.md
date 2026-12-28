@@ -91,7 +91,7 @@ States to build: default, follow-up, deleted with undo, no bookmarks found, and 
 - Tailwind CSS 4 for layout and spacing; custom CSS in `newtab.css` for the glass, ribbon, buttons and colour tokens.
 - `chrome_url_overrides.newtab` for the page.
 - Permissions: `bookmarks` and `storage` only. Ask the owner before adding any other permission or any host permission.
-- `chrome.storage.local` for the photo list and shown/opened history; `chrome.storage.sync` for settings.
+- `chrome.storage.local` for the photo list, shown/opened history and folder choices; `chrome.storage.sync` for the card corner. Folder choices are not synced because bookmark IDs differ on each device.
 - Chrome first. Keep browser API calls in one module so Firefox can be added later.
 
 Suggested layout:
@@ -102,15 +102,16 @@ extension/         Vite root
   newtab.html      page and one <template> per card state
   newtab.css       Tailwind, tokens and custom CSS
   newtab.js        page logic and card states
-  options.html     (step 3)
-  options.js       (step 3)
+  options.html     settings page (also uses newtab.css)
+  options.js       settings logic; every change is saved at once
   lib/browser.js   wrappers around chrome.* calls
   lib/browser.mock.js  stand-in bookmarks for `npm run dev`; not in the build
   lib/pick.js      bookmark selection (pure functions)
+  lib/folders.js   which folders are included (pure functions)
   lib/photos.js    photo source, swappable: the Worker's list, or the bundled photos
   lib/photos.data.js   bundled photos, used without a Worker or when offline
   lib/photos.pick.js   photo choice and checks (pure functions)
-  lib/settings.js  fixed settings until step 3, and the Worker's address
+  lib/settings.js  loads and saves settings; the Worker's address
   lib/theme.js     card colours from the photo colour
   public/          copied as is: manifest.json and photos/
 test/              unit tests

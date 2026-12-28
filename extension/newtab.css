@@ -22,7 +22,6 @@
 }
 
 @theme inline {
-  --font-sans: "Schibsted Grotesk", system-ui, sans-serif;
   --color-ink: var(--text);
   --color-muted: var(--muted);
   --radius-card: 22px;
@@ -30,6 +29,13 @@
 
 @layer base {
   html { background: var(--photo); }
+}
+
+/* Chrome gives extension pages its own body font and size. Those rules are not in
+   a layer, so they beat Tailwind's; this one is unlayered to win them back. */
+html body {
+  font-family: "Schibsted Grotesk", system-ui, sans-serif;
+  font-size: 1rem;
 }
 
 @layer components {
@@ -97,12 +103,39 @@
   .btn-quiet:hover,
   .btn-outline:hover { background: color-mix(in srgb, var(--text) 10%, transparent); }
 
+  #settings:focus-visible,
+  .settings :is(a, input):focus-visible,
   .btn:focus-visible,
   #credit a:focus-visible {
     outline: 2px solid var(--text);
     outline-offset: 2px;
   }
+  #settings:hover { background: color-mix(in srgb, var(--text) 10%, transparent); }
   #credit a { text-decoration: underline; text-underline-offset: 2px; border-radius: 2px; }
+
+  /* Settings page: fixed colours, it has no photo. */
+  .settings {
+    --text: #12262f;
+    --muted: #45606c;
+    --main: #14394a;
+    color: var(--text);
+  }
+  .settings a { color: var(--main); }
+  .settings a:hover { color: #2c6c85; }
+  .settings input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--main); cursor: pointer; }
+  .corner-choice { display: flex; flex-direction: column; gap: 12px; flex: 1 1 200px; max-width: 280px; cursor: pointer; }
+  .corner-preview { display: flex; align-items: flex-end; aspect-ratio: 16 / 10; padding: 12px; border-radius: 12px; background: #7f9dab; }
+  .corner-preview span { width: 40%; height: 45%; border-radius: 7px; background: #f2f7f7; }
+  .corner-choice:has(:checked) .corner-preview { outline: 3px solid var(--main); outline-offset: 3px; }
+  .folder {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 56px;
+    padding: 8px 0 8px calc(var(--depth) * 36px);
+    cursor: pointer;
+  }
+  .folder + .folder { border-top: 1px solid #c9d6db; }
 }
 
 @supports not (backdrop-filter: blur(1px)) {
